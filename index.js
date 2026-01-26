@@ -120,9 +120,9 @@ app.get("/", (req, res) => {
                   <div className="todo-info">
                     <span className="todo-text">{todo.text}</span>
                     <div className="meta-labels">
-                      <span className="label-group">📅 期限: {todo.date}</span>
+                      <span className="label-group">期限: {todo.date}</span>
                       <span className="label-group">
-                        🚩 優先度: <span className={"priority-tag prio-" + todo.priority}>{todo.priority}</span>
+                        優先度: <span className={"priority-tag prio-" + todo.priority}>{todo.priority}</span>
                       </span>
                     </div>
                   </div>
