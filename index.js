@@ -3,11 +3,6 @@ const express = require("express");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// 初期データを空に設定
-app.get("/initial-data", (req, res) => {
-  res.json([]); 
-});
-
 app.get("/", (req, res) => {
   res.send(`<!DOCTYPE html>
 <html lang="ja">
