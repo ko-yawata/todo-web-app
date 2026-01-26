@@ -58,7 +58,7 @@ app.get("/", (req, res) => {
   </style>
 </head>
 <body>
-  <header><h1>マイ TODO リスト</h1></header>
+  <header><h1>TODO リスト</h1></header>
   <div id="root"></div>
 
   <script type="text/babel">
