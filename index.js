@@ -1,15 +1,11 @@
 // index.js
-// Node.js + Express + React (CDN)
 const express = require("express");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// ダミーデータ用のエンドポイント（初期データ取得用）
+// 初期データを空に設定
 app.get("/initial-data", (req, res) => {
-  res.json([
-    { text: "Reactの勉強", date: "2026-01-27", priority: "高", done: false },
-    { text: "買い物に行く", date: "2026-01-28", priority: "中", done: true }
-  ]);
+  res.json([]); 
 });
 
 app.get("/", (req, res) => {
@@ -17,92 +13,74 @@ app.get("/", (req, res) => {
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>React TODOアプリ (日付・優先度付き)</title>
+  <title>TODOリスト - 期限と優先度管理</title>
   <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   
   <style>
-    body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f4f7f6; margin: 0; padding: 0; }
-    header { background: #2c3e50; color: white; padding: 1rem; text-align: center; }
-    main { max-width: 700px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-    
-    .input-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 2rem; padding: 1rem; background: #f9f9f9; border-radius: 8px; }
-    input[type="text"] { flex: 2; padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px; min-width: 200px; }
-    input[type="date"], select { padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px; }
-    
-    button#addBtn { background: #27ae60; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 4px; cursor: pointer; font-weight: bold; }
-    button#addBtn:hover { background: #219150; }
+    body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 0; color: #1c1e21; }
+    header { background: #003566; color: white; padding: 1.2rem; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    main { max-width: 600px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
 
-    ul { list-style: none; padding: 0; }
-    li { 
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 1rem; border-bottom: 1px solid #eee; transition: 0.2s;
-    }
-    li:hover { background: #fcfcfc; }
-    li.done .todo-text { text-decoration: line-through; color: #aaa; }
+    /* 入力フォーム設定 */
+    .form-container { display: flex; flex-direction: column; gap: 15px; margin-bottom: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: 10px; border: 1px solid #e9ecef; }
+    .input-row { display: flex; flex-direction: column; gap: 5px; }
+    .input-flex { display: flex; gap: 10px; }
+    .input-flex > div { flex: 1; display: flex; flex-direction: column; gap: 5px; }
     
-    .todo-info { display: flex; align-items: center; gap: 15px; flex: 1; cursor: pointer; }
-    .meta-data { font-size: 0.85rem; color: #666; display: flex; gap: 10px; }
-    .priority-tag { padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; color: white; }
-    .prio-高 { background: #e74c3c; }
-    .prio-中 { background: #f39c12; }
-    .prio-低 { background: #95a5a6; }
+    label { font-size: 0.85rem; font-weight: bold; color: #495057; }
+    input, select { padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 1rem; }
+    
+    button#addBtn { background: #ffc300; color: #000814; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: 0.2s; margin-top: 10px; }
+    button#addBtn:hover { background: #ffd60a; transform: translateY(-1px); }
+
+    /* リスト表示設定 */
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: flex-start; padding: 1rem; border-bottom: 1px solid #f1f3f5; transition: 0.2s; gap: 12px; }
+    li:hover { background: #f8f9fa; }
+    li.done { opacity: 0.6; }
+    li.done .todo-text { text-decoration: line-through; color: #adb5bd; }
+
+    .checkbox { width: 18px; height: 18px; margin-top: 5px; cursor: pointer; }
+    .todo-info { flex: 1; }
+    .todo-text { display: block; font-size: 1.05rem; font-weight: bold; margin-bottom: 6px; }
+    
+    /* ラベルのデザイン */
+    .meta-labels { display: flex; gap: 15px; font-size: 0.8rem; color: #6c757d; }
+    .label-group { display: flex; align-items: center; gap: 4px; }
+    .priority-tag { padding: 2px 8px; border-radius: 4px; color: white; font-weight: bold; }
+    .prio-高 { background: #ef233c; }
+    .prio-中 { background: #f3722c; }
+    .prio-低 { background: #8d99ae; }
+
+    .empty-msg { text-align: center; color: #adb5bd; padding: 2rem; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>React TODOリスト</h1>
-  </header>
+  <header><h1>マイ TODO リスト</h1></header>
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState, useEffect } = React;
 
-    // --- コンポーネント: 個別のTODO項目 ---
-    function TodoItem({ todo, index, onToggle }) {
-      return (
-        <li className={todo.done ? "done" : ""}>
-          <div className="todo-info" onClick={() => onToggle(index)}>
-            <input type="checkbox" checked={todo.done} readOnly />
-            <span className="todo-text"><strong>{todo.text}</strong></span>
-            <div className="meta-data">
-              <span>📅 {todo.date || "期限なし"}</span>
-              <span className={"priority-tag prio-" + todo.priority}>
-                {todo.priority}
-              </span>
-            </div>
-          </div>
-        </li>
-      );
-    }
-
-    // --- メインアプリ ---
     function App() {
       const [todos, setTodos] = useState([]);
-      const [inputText, setInputText] = useState("");
-      const [inputDate, setInputDate] = useState("");
-      const [inputPriority, setInputPriority] = useState("中");
+      const [task, setTask] = useState("");
+      const [date, setDate] = useState("");
+      const [priority, setPriority] = useState("中");
 
-      // データのフェッチ
+      // 起動時にデータを取得（現在は空配列が返ってくる）
       useEffect(() => {
-        fetch("/initial-data")
-          .then(res => res.json())
-          .then(data => setTodos(data));
+        fetch("/initial-data").then(res => res.json()).then(data => setTodos(data));
       }, []);
 
-      const addTodo = () => {
-        if (!inputText.trim()) return;
-        const newTodo = {
-          text: inputText,
-          date: inputDate,
-          priority: inputPriority,
-          done: false
-        };
-        setTodos([...todos, newTodo]);
-        // フォームのリセット
-        setInputText("");
-        setInputDate("");
+      const handleAdd = () => {
+        if (!task.trim()) return;
+        const newTodo = { text: task, date: date || "未設定", priority, done: false };
+        setTodos([newTodo, ...todos]);
+        // 入力欄をクリア
+        setTask(""); setDate(""); setPriority("中");
       };
 
       const toggleTodo = (index) => {
@@ -113,36 +91,50 @@ app.get("/", (req, res) => {
 
       return (
         <main>
-          <div className="input-group">
-            <input 
-              type="text" 
-              placeholder="何をする？" 
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-            />
-            <input 
-              type="date" 
-              value={inputDate}
-              onChange={(e) => setInputDate(e.target.value)}
-            />
-            <select value={inputPriority} onChange={(e) => setInputPriority(e.target.value)}>
-              <option value="高">高</option>
-              <option value="中">中</option>
-              <option value="低">低</option>
-            </select>
-            <button id="addBtn" onClick={addTodo}>追加</button>
+          <div className="form-container">
+            <div className="input-row">
+              <label>やるべきタスク</label>
+              <input type="text" value={task} onChange={e => setTask(e.target.value)} placeholder="例: 書類を郵送する" />
+            </div>
+            
+            <div className="input-flex">
+              <div>
+                <label>いつまで（期限）</label>
+                <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+              </div>
+              <div>
+                <label>優先度</label>
+                <select value={priority} onChange={e => setPriority(e.target.value)}>
+                  <option value="高">高（優先）</option>
+                  <option value="中">中（ふつう）</option>
+                  <option value="低">低（あとで）</option>
+                </select>
+              </div>
+            </div>
+            
+            <button id="addBtn" onClick={handleAdd}>リストに追加</button>
           </div>
 
-          <ul>
-            {todos.map((todo, index) => (
-              <TodoItem 
-                key={index} 
-                todo={todo} 
-                index={index} 
-                onToggle={toggleTodo} 
-              />
-            ))}
-          </ul>
+          {todos.length === 0 ? (
+            <div className="empty-msg">タスクはありません。上のフォームから追加してください。</div>
+          ) : (
+            <ul>
+              {todos.map((todo, i) => (
+                <li key={i} className={todo.done ? "done" : ""}>
+                  <input type="checkbox" className="checkbox" checked={todo.done} onChange={() => toggleTodo(i)} />
+                  <div className="todo-info">
+                    <span className="todo-text">{todo.text}</span>
+                    <div className="meta-labels">
+                      <span className="label-group">📅 期限: {todo.date}</span>
+                      <span className="label-group">
+                        🚩 優先度: <span className={"priority-tag prio-" + todo.priority}>{todo.priority}</span>
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </main>
       );
     }
@@ -155,5 +147,5 @@ app.get("/", (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`サーバー起動: http://localhost:${PORT}`);
+  console.log("Server running: http://localhost:3000");
 });
